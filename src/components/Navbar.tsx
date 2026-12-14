@@ -1,122 +1,144 @@
 import { useEffect, useState } from "react";
 import { styles } from "./styles";
-import { navLinks } from "../constants";
+import { navLinks, profile } from "../constants";
 import { logo } from "../assets";
 
 const Navbar = () => {
-    const [active, setActive] = useState("");
-    const [toggle, setToggle] = useState(false);
-    const [scrolled, setScrolled] = useState(false);
-    const [isVisible, setIsVisible] = useState(true);
-    const [lastScrollY, setLastScrollY] = useState(0);
+  const [active, setActive] = useState("");
+  const [toggle, setToggle] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
-    useEffect(() => {
-        const handleScroll = () => {
-            const scrollTop = window.scrollY;
-            
-            // Set scrolled state for background
-            if (scrollTop > 100) {
-                setScrolled(true);
-            } else {
-                setScrolled(false);
-            }
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 40);
 
-            // Handle navbar visibility based on scroll direction
-            if (scrollTop > lastScrollY && scrollTop > 100) {
-                // Scrolling down & past 100px - hide navbar
-                setIsVisible(false);
-            } else {
-                // Scrolling up - show navbar
-                setIsVisible(true);
-            }
+      const scrollPosition = window.scrollY + 180;
+      let current = "";
+      for (const link of navLinks) {
+        const el = document.getElementById(link.id);
+        if (el && el.offsetTop <= scrollPosition) {
+          current = link.id;
+        }
+      }
+      setActive(current);
+    };
 
-            setLastScrollY(scrollTop);
-        };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
-        window.addEventListener("scroll", handleScroll, { passive: true });
+  return (
+    <nav
+      className={`${styles.paddingX} w-full fixed top-0 left-0 z-30 transition-all duration-300 ${
+        scrolled
+          ? "bg-[#0b0914]/88 backdrop-blur-lg border-b border-[#915eff]/15 py-3.5 shadow-lg shadow-black/20"
+          : "bg-transparent py-5"
+      }`}
+    >
+      <div className={`${styles.container} flex justify-between items-center`}>
+        <a
+          href="#home"
+          onClick={() => {
+            setActive("");
+            setToggle(false);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="flex items-center gap-2 group"
+        >
+          <img
+            src={logo}
+            alt="HaThu Logo"
+            className="w-9 h-9 object-contain group-hover:scale-105 transition-transform duration-200"
+          />
+          <span className="text-white font-bold text-lg tracking-wider">
+            {profile.brand}
+          </span>
+        </a>
 
-        return () => window.removeEventListener("scroll", handleScroll);
-    }, [lastScrollY]);
-
-    return (
-        <nav className={`${styles.paddingX} w-full flex items-center py-5 fixed top-0 z-20 transition-all duration-500 ease-in-out ${
-            scrolled ? "bg-primary/95 backdrop-blur-md shadow-lg" : "bg-transparent"
-        } ${
-            isVisible ? "translate-y-0" : "-translate-y-full"
-        }`}>
-            <div className="w-full flex justify-between items-center max-w-7xl mx-auto">
-                <div className="flex items-center">
-                    <a 
-                        className="cursor-pointer flex items-center gap-0 hover:scale-105 transition-transform duration-300"
-                        href="#home" onClick={() => {
-                        setActive("");
-                        window.scrollTo(0, 0);
-                    }}>
-                        <img 
-                            src={logo} 
-                            alt="HaThu Logo" 
-                            className="w-12 h-12"
-                        />
-                        <span className="text-white font-bold text-xl tracking-wider">
-                            HATHU
-                        </span>
-                    </a>
-                </div>
-
-                <ul className='list-none hidden sm:flex flex-row gap-10'>
-                    {navLinks.map((nav) => (
-                        <li
-                            key={nav.id}
-                            className={`${
-                                active === nav.title ? "text-white" : "text-secondary"
-                            } hover:text-white text-[18px] font-medium cursor-pointer`}
-                            onClick={() => setActive(nav.title)}
-                        >
-                            <a href={`#${nav.id}`}>{nav.title}</a>
-                        </li>
-                    ))}
-                </ul>
-
-                {/* Mobile menu toggle */}
-                <div className='sm:hidden flex flex-1 justify-end items-center'>
-                    <div
-                        className="w-[28px] h-[28px] object-contain cursor-pointer"
-                        onClick={() => setToggle(!toggle)}
-                    >
-                        <div className="flex flex-col justify-between w-6 h-6">
-                            <span className={`h-0.5 w-full bg-white transition-all duration-300 ${toggle ? 'rotate-45 translate-y-2.5' : ''}`}></span>
-                            <span className={`h-0.5 w-full bg-white transition-all duration-300 ${toggle ? 'opacity-0' : ''}`}></span>
-                            <span className={`h-0.5 w-full bg-white transition-all duration-300 ${toggle ? '-rotate-45 -translate-y-2.5' : ''}`}></span>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Mobile menu dropdown */}
-                <div
-                    className={`${
-                        !toggle ? "hidden" : "flex"
-                    } p-6 bg-gradient-to-b from-gray-900 to-black border border-gray-700 absolute top-20 right-0 mx-4 my-2 min-w-[140px] z-10 rounded-xl sm:hidden backdrop-blur-md`}
+        {/* Desktop Navigation */}
+        <ul className="list-none hidden md:flex items-center gap-8">
+          {navLinks.map((nav) => {
+            const isActive = active === nav.id;
+            return (
+              <li key={nav.id}>
+                <a
+                  href={`#${nav.id}`}
+                  onClick={() => setActive(nav.id)}
+                  className={`relative text-sm font-medium transition-colors duration-200 py-1 ${
+                    isActive
+                      ? "text-white"
+                      : "text-[#a6a0c4] hover:text-white"
+                  }`}
                 >
-                    <ul className='list-none flex justify-end items-start flex-1 flex-col gap-4'>
-                        {navLinks.map((nav) => (
-                            <li
-                                key={nav.id}
-                                className={`font-poppins font-medium cursor-pointer text-[16px] ${
-                                    active === nav.title ? "text-white" : "text-secondary"
-                                }`}
-                                onClick={() => {
-                                    setToggle(!toggle);
-                                    setActive(nav.title);
-                                }}
-                            >
-                                <a href={`#${nav.id}`}>{nav.title}</a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </div>
-        </nav>
-    )
-}
+                  {nav.title}
+                  {isActive && (
+                    <span className="absolute left-0 right-0 -bottom-1 h-0.5 rounded-full bg-[#915eff]" />
+                  )}
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        {/* Mobile menu toggle */}
+        <button
+          type="button"
+          aria-label="Toggle navigation menu"
+          aria-expanded={toggle}
+          onClick={() => setToggle((prev) => !prev)}
+          className="md:hidden p-2 rounded-lg text-white hover:bg-white/10 transition-colors"
+        >
+          <div className="flex flex-col justify-between w-5 h-4">
+            <span
+              className={`h-0.5 w-full bg-white rounded-full transition-all duration-200 ${
+                toggle ? "rotate-45 translate-y-[7px]" : ""
+              }`}
+            />
+            <span
+              className={`h-0.5 w-full bg-white rounded-full transition-all duration-200 ${
+                toggle ? "opacity-0" : ""
+              }`}
+            />
+            <span
+              className={`h-0.5 w-full bg-white rounded-full transition-all duration-200 ${
+                toggle ? "-rotate-45 -translate-y-[7px]" : ""
+              }`}
+            />
+          </div>
+        </button>
+      </div>
+
+      {/* Mobile menu dropdown */}
+      {toggle && (
+        <div className="md:hidden mt-3 mx-auto max-w-6xl rounded-2xl bg-[#141026]/95 backdrop-blur-xl border border-[#915eff]/20 p-5 shadow-2xl">
+          <ul className="list-none flex flex-col gap-3">
+            {navLinks.map((nav) => {
+              const isActive = active === nav.id;
+              return (
+                <li key={nav.id}>
+                  <a
+                    href={`#${nav.id}`}
+                    onClick={() => {
+                      setActive(nav.id);
+                      setToggle(false);
+                    }}
+                    className={`block py-2 px-3 rounded-lg text-base font-medium transition-colors ${
+                      isActive
+                        ? "bg-[#915eff]/20 text-white"
+                        : "text-[#a6a0c4] hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    {nav.title}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </nav>
+  );
+};
 
 export default Navbar;

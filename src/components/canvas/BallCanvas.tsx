@@ -9,7 +9,7 @@ import {
  } from '@react-three/drei';
 import CanvasLoader from '../CanvasLoader';
 
-const Ball = (props: any) => {
+const Ball = (props: { imgUrl: string }) => {
     const [decal] = useTexture([props.imgUrl]);
 
     return (

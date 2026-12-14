@@ -28,6 +28,7 @@ import monnes from "./company/monnes.png";
 import metro from "./company/metro.png";
 import karafun from "./company/karafun.png";
 import zentra from "./company/zentra.png";
+import cellex from "./company/cellex.png";
 
 import herobg from "./herobg.png";
 import hathu from "./hathu.png";
@@ -58,6 +59,7 @@ export {
   metro,
   karafun,
   zentra,
+  cellex,
   herobg,
   hathu,
   spring,

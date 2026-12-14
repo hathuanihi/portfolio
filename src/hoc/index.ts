@@ -1,3 +1,3 @@
-import SectionWrapper from "./SectionWrapper";
+import SectionWrapper, { Section } from "./SectionWrapper";
 
-export { SectionWrapper };
+export { SectionWrapper, Section };
